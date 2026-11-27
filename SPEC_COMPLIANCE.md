@@ -2,7 +2,7 @@
 
 Checked against the OGraf Server API `server-api.yaml` on EBU's `main`
 branch (last changed 2026-08-12), endpoint by endpoint and schema by schema,
-for `ograf-core` 0.6.0.
+for `ograf-core` 0.7.0.
 
 ## HTTP endpoints
 

@@ -104,23 +104,26 @@ consider `OGRAF_GRAPHICS_CACHE_TTL_SECS=0`.
 
 ### Non-breaking Extensions
 
-These additions enhance observability and functionality without breaking compatibility with spec-compliant clients or renderers:
+These additions enhance observability and functionality without breaking compatibility with spec-compliant clients or renderers. All vendor-specific fields use the `v_ografcore_` prefix as required by the OGraf spec (0.7.0+).
 
 #### 1. Instance State Tracking
 The `GET /renderers/:id/target` response includes extra fields for each `GraphicInstance`:
-- `state` — Current instance state: `loaded`, `playing`, or `stopped`
-- `currentStep` — Last reported step from `playAction` (persisted between actions)
-- `data` — Last confirmed data from the renderer
+- `v_ografcore_state` — Current instance state: `loaded`, `playing`, or `stopped`
+- `v_ografcore_currentStep` — Last reported step from `playAction` (persisted between actions)
+- `v_ografcore_data` — Last confirmed data from the renderer
 
 **Rationale**: Helps dashboards and UIs display more than "a graphic is loaded here" without requiring clients to track state themselves.
 
-#### 2. Inline Renderer Metrics (v0.3.0+)
-The `GET /renderers/:id` response includes an optional `metrics` field with:
-- `pendingRequests` — Number of in-flight renderer requests
-- `messagesSent` / `messagesReceived` — Cumulative WebSocket message counts
-- `uptimeSeconds` — Renderer connection uptime
+**Migration (0.7.0+)**: The old unprefixed field names (`state`, `currentStep`, `data`) are deprecated but still present for backward compatibility. They will be removed in 1.0.0. Clients should migrate to the `v_ografcore_*` names.
 
-**Rationale**: Observability without requiring a separate metrics endpoint.
+#### 2. Renderer List Extensions
+The `GET /renderers` response includes extra fields for each renderer:
+- `v_ografcore_status` — The renderer's status object (`OK`/`WARNING`/`ERROR`)
+- `v_ografcore_renderTarget` — The renderer's RenderTarget
+
+**Rationale**: Enough information for controllers to see what's up without a request per renderer.
+
+**Migration (0.7.0+)**: The old unprefixed field names (`status`, `renderTarget`) are deprecated but still present for backward compatibility. They will be removed in 1.0.0.
 
 #### 3. Renderer Reconnect State Resync (v0.3.0+)
 Renderers can include an optional `instances` array in their `Hello` message to resync Core's view of loaded instances after reconnect. Each instance snapshot includes `instanceId`, `graphicId`, `data`, and `currentStep`.
@@ -150,11 +153,11 @@ If a renderer's `playActionResult` contains a non-numeric `currentStep`, it defa
 
 ## Status
 
-**Early-stage (0.4.0)** — Spec-compliant but not yet battle-tested in production.
+**Maturing (0.7.0)** — Spec-compliant implementation approaching 1.0.0 stability.
 
 This is a library implementation of the OGraf v1 spec. Consumers implement their own access control via the `AccessControl` trait.
 
-**Use in production:** Possible, but be aware this is a new implementation without significant production usage. Test thoroughly in your environment before deploying.
+**Use in production:** Ready for evaluation. This implementation is spec-compliant and has a comprehensive test suite. Test thoroughly in your environment before production deployment.
 
 ## Learn More About OGraf
 
