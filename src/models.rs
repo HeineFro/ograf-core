@@ -25,8 +25,7 @@ pub type RendererId = String;
 /// ```
 pub fn is_valid_renderer_name(name: &str) -> bool {
     let len = name.len();
-    len >= 1
-        && len <= 64
+    (1..=64).contains(&len)
         && name != "."
         && name != ".."
         && name

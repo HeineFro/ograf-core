@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Vendor-specific fields now use `v_ografcore_*` prefix** to comply with the
+  OGraf spec requirement that vendor fields use the `v_` prefix. For backward
+  compatibility, both the new prefixed names and the old unprefixed names are
+  sent during a gradual migration period. The old names are **deprecated** and
+  will be removed in 1.0.0.
+  
+  **Affected fields:**
+  - `GET /renderers` list items: `status` → `v_ografcore_status`, 
+    `renderTarget` → `v_ografcore_renderTarget`
+  - `GET /renderers/{id}/target` graphicInstances: `data` → `v_ografcore_data`,
+    `state` → `v_ografcore_state`, `currentStep` → `v_ografcore_currentStep`
+  
+  **Action required:** Clients should migrate to the `v_ografcore_*` field names.
+  Both versions are present with identical values during the transition.
+
 ## [0.6.0] - 2026-09-24
 
 Spec-complete: every endpoint and schema of the OGraf Server API — see

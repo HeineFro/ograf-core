@@ -54,10 +54,18 @@ fn fill_description(renderer: &mut RendererInfo, known: &KnownRenderer) {
 /// The spec's list item (`id`, `name`, `description`), plus `status` and
 /// `renderTarget` as extensions — enough for a controller to see what's up
 /// without a request per renderer.
+///
+/// **Gradual migration (0.7.0+):** vendor-specific fields are sent with both
+/// the old name (deprecated) and the spec-compliant `v_ografcore_*` prefix.
+/// The old names will be removed in 1.0.0.
 fn list_item(r: &RendererInfo) -> Value {
     let mut item = json!({
         "id": r.id,
         "name": r.name,
+        // Spec-compliant vendor fields (new, 0.7.0+)
+        "v_ografcore_status": r.status,
+        "v_ografcore_renderTarget": r.render_target,
+        // DEPRECATED: Remove in 1.0.0
         "status": r.status,
         "renderTarget": r.render_target,
     });
@@ -181,6 +189,10 @@ fn generic_render_target_schema() -> Value {
 
 /// The spec's RenderTargetInfo for the renderer's single RenderTarget —
 /// `None` while it's not connected ("list of *active* RenderTargets").
+///
+/// **Gradual migration (0.7.0+):** vendor-specific fields in `graphicInstances`
+/// are sent with both the old name (deprecated) and the spec-compliant
+/// `v_ografcore_*` prefix. The old names will be removed in 1.0.0.
 pub(crate) fn target_info(info: &RendererInfo, graphics: &HashMap<String, Graphic>) -> Option<Value> {
     if !info.is_connected() {
         return None;
@@ -194,6 +206,11 @@ pub(crate) fn target_info(info: &RendererInfo, graphics: &HashMap<String, Graphi
                 .get(&inst.graphic_id)
                 .map(Graphic::list_info)
                 .unwrap_or_else(|| json!({ "id": inst.graphic_id, "name": inst.graphic_id })),
+            // Spec-compliant vendor fields (new, 0.7.0+)
+            "v_ografcore_data": inst.data,
+            "v_ografcore_state": inst.state,
+            "v_ografcore_currentStep": inst.current_step,
+            // DEPRECATED: Remove in 1.0.0
             // Renderer-confirmed data/state as of the last successful action —
             // not part of the OGraf spec's GraphicInstance shape, but useful for
             // verifying a live round-trip without eyeballing the actual output.

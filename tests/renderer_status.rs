@@ -206,3 +206,29 @@ async fn unknown_renderer_is_a_problem_details_404() {
     assert!(body["detail"].as_str().unwrap().contains("nobody"));
     assert_eq!(body["error"], body["detail"], "old clients keep their field");
 }
+
+#[tokio::test]
+async fn vendor_fields_use_dual_output_during_migration() {
+    // Verify that vendor-specific fields are sent with both old (deprecated)
+    // and new (v_ografcore_*) names during the gradual migration period.
+    let h = Harness::new();
+    let url = serve(&h).await;
+    let _ws = connect_renderer(&url, "studio1", json!({})).await;
+    wait_for_status(&h, "studio1", "OK").await;
+
+    // Check renderer list has dual output for vendor fields
+    let (_, list) = h.get("/ograf/v1/renderers").await;
+    let renderer = &list["renderers"][0];
+
+    // New spec-compliant names (v_ografcore_*)
+    assert!(!renderer["v_ografcore_status"].is_null(), "new v_ografcore_status field missing");
+    assert!(!renderer["v_ografcore_renderTarget"].is_null(), "new v_ografcore_renderTarget field missing");
+
+    // Old deprecated names (for backward compatibility)
+    assert!(!renderer["status"].is_null(), "old status field missing");
+    assert!(!renderer["renderTarget"].is_null(), "old renderTarget field missing");
+
+    // Values should be identical
+    assert_eq!(renderer["v_ografcore_status"], renderer["status"]);
+    assert_eq!(renderer["v_ografcore_renderTarget"], renderer["renderTarget"]);
+}

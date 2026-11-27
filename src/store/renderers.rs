@@ -320,7 +320,7 @@ fn session_to_info(s: &RendererSession, status: RendererStatus) -> RendererInfo 
     // in typical renderers (newer instances paint on top). Newest first,
     // so callers can treat this list as "top of stack first".
     let mut instances: Vec<_> = s.instances.values().cloned().collect();
-    instances.sort_by(|a, b| b.loaded_at.cmp(&a.loaded_at));
+    instances.sort_by_key(|a| std::cmp::Reverse(a.loaded_at));
 
     let uptime_seconds = s
         .connected_at

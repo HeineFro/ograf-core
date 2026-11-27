@@ -67,12 +67,35 @@ the spec's codes still sees an error:
 
 Not in the spec; clients can ignore them.
 
-- **Instance state**: each `graphicInstances[]` entry in RenderTargetInfo also
-  has `data`, `state` (`loaded`/`playing`/`stopped`) and `currentStep` — the
-  renderer-confirmed state as of the last successful action.
-- **Renderer list**: `status` and `renderTarget` per renderer.
+### Vendor-specific fields
+
+**As of 0.7.0**, all vendor-specific fields follow the OGraf spec requirement
+to use the `v_` prefix. For backward compatibility, the old unprefixed names
+are still present during a gradual migration period.
+
+**Spec-compliant field names (use these):**
+
+- **Instance state**: each `graphicInstances[]` entry in RenderTargetInfo has:
+  - `v_ografcore_data` — renderer-confirmed data
+  - `v_ografcore_state` — `loaded`/`playing`/`stopped`
+  - `v_ografcore_currentStep` — last reported step
+- **Renderer list**: each renderer in `GET /renderers` has:
+  - `v_ografcore_status` — the renderer's status object
+  - `v_ografcore_renderTarget` — the renderer's RenderTarget
+
+**Deprecated field names (remove in 1.0.0):**
+
+The following unprefixed field names are **deprecated** and will be removed in 1.0.0:
+- `data`, `state`, `currentStep` in `graphicInstances[]`
+- `status`, `renderTarget` in renderer list items
+
+Clients should migrate to the `v_ografcore_*` names. During the transition
+period (0.7.0+), both versions are present with identical values.
+
+### Other extensions
+
 - **Metrics** (Rust API): `RendererInfo.metrics` — pending requests, message
-  counts, uptime.
+  counts, uptime (not currently serialized in HTTP responses).
 - **Assets**: `GET /graphics/{id}/assets/*path` and
   `GET /serverApi/internal/graphics/{id}/*path` serve a graphic's files to
   renderers.
